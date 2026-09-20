@@ -1,10 +1,14 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 
 import 'screens/splash_screen.dart';
 import 'services/library_controller.dart';
 
-/// Un thème complet : couleurs et bannière assortie.
+/// Un thème complet.
+///
+/// Les quatre partagent la même bannière : l'application n'a qu'une
+/// identité visuelle, seules les couleurs changent.
 class AppTheme {
   final String id;
   final String name;
@@ -57,7 +61,7 @@ const List<AppTheme> appThemes = [
     id: 'grimoire',
     name: 'Grimoire',
     description: 'Or ancien sur noir profond, rouge sang',
-    logo: 'assets/logo_grimoire.png',
+    logo: 'assets/logo.png',
     ink: Color(0xFF0A0908),
     surface: Color(0xFF15110E),
     raised: Color(0xFF1F1913),
@@ -72,7 +76,7 @@ const List<AppTheme> appThemes = [
     id: 'aventure',
     name: 'Aventure',
     description: 'Bleu nuit, rouge vif et or clair',
-    logo: 'assets/logo_aventure.png',
+    logo: 'assets/logo.png',
     ink: Color(0xFF101820),
     surface: Color(0xFF18222C),
     raised: Color(0xFF22303C),
@@ -87,7 +91,7 @@ const List<AppTheme> appThemes = [
     id: 'sorciere',
     name: 'Sorcière',
     description: 'Rouge carmin et or, fond terre brûlée',
-    logo: 'assets/logo_sorciere.png',
+    logo: 'assets/logo.png',
     ink: Color(0xFF14100E),
     surface: Color(0xFF1F1815),
     raised: Color(0xFF2A211C),
@@ -196,6 +200,21 @@ Future<void> main() async {
   runApp(const MediaOrganizerApp());
 }
 
+/// Sur ordinateur, Flutter refuse par defaut de faire defiler a la souris :
+/// seuls le doigt et le pave tactile sont acceptes. Les bandeaux de filtres
+/// deviendraient alors inatteignables des que les puces depassent l'ecran.
+class AppScrollBehavior extends MaterialScrollBehavior {
+  const AppScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.trackpad,
+      };
+}
+
 class MediaOrganizerApp extends StatelessWidget {
   const MediaOrganizerApp({super.key});
 
@@ -223,8 +242,9 @@ class MediaOrganizerApp extends StatelessWidget {
     );
 
     return MaterialApp(
-      title: 'MediaItem Organizer',
+      title: 'Media Organizer',
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const AppScrollBehavior(),
       theme: base.copyWith(
         bottomSheetTheme:
             BottomSheetThemeData(backgroundColor: Palette.surface),
